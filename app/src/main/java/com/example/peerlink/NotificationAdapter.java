@@ -1,3 +1,4 @@
+
 package com.example.peerlink;
 
 import android.graphics.Color;
@@ -6,9 +7,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
+
 import java.util.List;
 
 public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapter.ViewHolder> {
@@ -20,7 +23,8 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     private final List<NotificationItem> items;
     private final OnNotificationClickListener listener;
 
-    public NotificationAdapter(List<NotificationItem> items, OnNotificationClickListener listener) {
+    public NotificationAdapter(List<NotificationItem> items,
+                               OnNotificationClickListener listener) {
         this.items = items;
         this.listener = listener;
     }
@@ -28,31 +32,58 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_notification, parent, false);
+
         return new ViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+
         NotificationItem item = items.get(position);
+
         holder.tvMessage.setText(item.getMessage());
         holder.tvTime.setText(item.getTimestamp());
         holder.ivIcon.setImageResource(item.getIconResId());
 
         if (item.isRead()) {
-            holder.cardView.setCardBackgroundColor(Color.parseColor("#9EA5B1"));
-            holder.tvMessage.setTextColor(Color.parseColor("#FFFFFF"));
-            holder.tvTime.setTextColor(Color.parseColor("#3A3A3A"));
+
+            holder.cardView.setCardBackgroundColor(Color.WHITE);
+            holder.tvMessage.setTextColor(Color.parseColor("#777386"));
+            holder.tvMessage.setTypeface(null, android.graphics.Typeface.NORMAL);
+            holder.tvTime.setTextColor(Color.parseColor("#AAA5B5"));
+            holder.ivIcon.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            Color.parseColor("#F0EDFF")));
+
+            holder.tvUnreadDot.setVisibility(View.INVISIBLE);
+
         } else {
-            holder.cardView.setCardBackgroundColor(Color.parseColor("#5325E8"));
-            holder.tvMessage.setTextColor(Color.parseColor("#FFFFFF"));
-            holder.tvTime.setTextColor(Color.parseColor("#2B2B2B"));
+
+            holder.cardView.setCardBackgroundColor(
+                    Color.parseColor("#F0EDFF"));
+
+            holder.tvMessage.setTextColor(Color.parseColor("#35206F"));
+            holder.tvMessage.setTypeface(null, android.graphics.Typeface.BOLD);
+            holder.tvTime.setTextColor(Color.parseColor("#8276A5"));
+
+            holder.ivIcon.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            Color.parseColor("#E0D7FF")));
+
+            holder.tvUnreadDot.setVisibility(View.VISIBLE);
         }
 
         holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onNotificationClick(holder.getAdapterPosition(), item);
+
+            int currentPosition = holder.getBindingAdapterPosition();
+
+            if (listener != null &&
+                    currentPosition != RecyclerView.NO_POSITION) {
+
+                listener.onNotificationClick(currentPosition, item);
             }
         });
     }
@@ -63,16 +94,19 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
+
         CardView cardView;
         ImageView ivIcon;
-        TextView tvMessage, tvTime;
+        TextView tvMessage, tvTime, tvUnreadDot;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+
             cardView = itemView.findViewById(R.id.cardNotification);
             ivIcon = itemView.findViewById(R.id.ivNotifIcon);
             tvMessage = itemView.findViewById(R.id.tvNotifMessage);
             tvTime = itemView.findViewById(R.id.tvNotifTime);
+            tvUnreadDot = itemView.findViewById(R.id.tvUnreadDot);
         }
     }
 }

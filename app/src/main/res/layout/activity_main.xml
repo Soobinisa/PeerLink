@@ -1,65 +1,89 @@
-<?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#FAFAFA"
-    android:padding="16dp">
+    android:background="#F7F5FF"
+    android:padding="18dp">
 
-    <!-- Top Bar -->
+    <!-- Back to Home -->
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:id="@+id/btnBackHome"
+        android:layout_width="wrap_content"
+        android:layout_height="42dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:paddingEnd="12dp">
 
         <ImageView
-            android:id="@+id/btnBack"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_launcher_foreground"
-            android:contentDescription="Back" />
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:src="@android:drawable/ic_media_previous"
+            android:tint="#5325E8"
+            android:contentDescription="Back to home"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Find Groups"
-            android:textSize="18sp"
+            android:text="Back to Home"
+            android:textSize="14sp"
             android:textStyle="bold"
-            android:textColor="#000000"
-            android:layout_marginStart="16dp" />
+            android:textColor="#5325E8"
+            android:layout_marginStart="6dp"/>
     </LinearLayout>
+
+    <!-- Page Heading -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Find Study Groups"
+        android:textSize="27sp"
+        android:textStyle="bold"
+        android:textColor="#252039"
+        android:layout_marginTop="16dp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Discover people who share your interests."
+        android:textSize="14sp"
+        android:textColor="#858095"
+        android:layout_marginTop="5dp"/>
 
     <!-- Search Bar -->
     <EditText
         android:id="@+id/etSearch"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="16dp"
+        android:layout_height="52dp"
+        android:layout_marginTop="20dp"
         android:background="@drawable/bg_search_bar"
-        android:drawableEnd="@android:drawable/ic_menu_search"
+        android:drawableStart="@android:drawable/ic_menu_search"
+        android:drawablePadding="10dp"
         android:paddingHorizontal="16dp"
-        android:hint="Search groups..."
+        android:hint="Search study groups..."
         android:textSize="14sp"
         android:inputType="text"
-        android:importantForAutofill="no" />
+        android:importantForAutofill="no"
+        android:singleLine="true"/>
 
-    <!-- Subjects Section Header -->
+    <!-- Category Heading -->
     <TextView
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Subjects"
+        android:text="Explore by Subject"
         android:textStyle="bold"
-        android:textSize="16sp"
-        android:textColor="#000000"
-        android:layout_marginTop="24dp" />
+        android:textSize="18sp"
+        android:textColor="#252039"
+        android:layout_marginTop="24dp"/>
 
-    <!-- Horizontal Scrollable Subjects -->
+    <!-- Category Filters -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -68,52 +92,97 @@
             android:orientation="horizontal">
 
             <Button
+                android:id="@+id/btnAll"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="42dp"
+                android:text="All"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#5325E8"
+                android:layout_marginEnd="8dp"
+                app:cornerRadius="20dp"/>
+
+            <Button
+                android:id="@+id/btnScience"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
                 android:text="Science"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#5325E8"
+                android:textColor="#5325E8"
+                android:backgroundTint="#E9E2FF"
                 android:layout_marginEnd="8dp"
-                app:cornerRadius="16dp" />
+                app:cornerRadius="20dp"/>
 
             <Button
+                android:id="@+id/btnMathematics"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="42dp"
                 android:text="Mathematics"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#5325E8"
+                android:textColor="#5325E8"
+                android:backgroundTint="#E9E2FF"
                 android:layout_marginEnd="8dp"
-                app:cornerRadius="16dp" />
+                app:cornerRadius="20dp"/>
 
             <Button
+                android:id="@+id/btnEngineering"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="42dp"
                 android:text="Engineering"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"
-                android:backgroundTint="#5325E8"
+                android:textColor="#5325E8"
+                android:backgroundTint="#E9E2FF"
                 android:layout_marginEnd="8dp"
-                app:cornerRadius="16dp" />
+                app:cornerRadius="20dp"/>
+
+            <Button
+                android:id="@+id/btnProgramming"
+                android:layout_width="wrap_content"
+                android:layout_height="42dp"
+                android:text="Programming"
+                android:textAllCaps="false"
+                android:textColor="#5325E8"
+                android:backgroundTint="#E9E2FF"
+                android:layout_marginEnd="8dp"
+                app:cornerRadius="20dp"/>
+
         </LinearLayout>
     </HorizontalScrollView>
 
-    <!-- Recents Section Header -->
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- Recents Heading -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Recents"
-        android:textStyle="bold"
-        android:textSize="16sp"
-        android:textColor="#000000"
-        android:layout_marginTop="24dp" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="25dp">
 
-    <!-- Recents List -->
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Available Groups"
+            android:textStyle="bold"
+            android:textSize="19sp"
+            android:textColor="#252039"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Find your people ✨"
+            android:textSize="12sp"
+            android:textColor="#8A7BB5"/>
+
+    </LinearLayout>
+
+    <!-- Group List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerViewRecents"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginTop="8dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"/>
 
 </LinearLayout>

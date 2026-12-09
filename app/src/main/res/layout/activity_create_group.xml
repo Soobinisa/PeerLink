@@ -1,0 +1,190 @@
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F7F5FF"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="22dp">
+
+        <TextView
+            android:id="@+id/btnBackCreate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="←  Back"
+            android:textColor="#5325E8"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:padding="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CREATE GROUP ✨"
+            android:textColor="#5325E8"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:layout_marginTop="22dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Start your study community"
+            android:textColor="#252039"
+            android:textSize="25sp"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bring students together and learn better as a team."
+            android:textColor="#777777"
+            android:textSize="14sp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="22dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:elevation="3dp"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="📚  Group Information"
+                android:textColor="#252039"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="16dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Group Name"
+                android:textColor="#45405B"
+                android:textStyle="bold"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/etGroupName"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:hint="e.g. Programming Study Buddies"
+                android:singleLine="true"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#B9A8F5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Category / Subject"
+                android:textColor="#45405B"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:layout_marginTop="18dp" />
+
+            <Spinner
+                android:id="@+id/spGroupCategory"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#B9A8F5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Description"
+                android:textColor="#45405B"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:layout_marginTop="18dp" />
+
+            <EditText
+                android:id="@+id/etGroupDescription"
+                android:layout_width="match_parent"
+                android:layout_height="105dp"
+                android:hint="What will members learn in this group?"
+                android:gravity="top"
+                android:inputType="textMultiLine"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#B9A8F5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Maximum Members"
+                android:textColor="#45405B"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:layout_marginTop="18dp" />
+
+            <EditText
+                android:id="@+id/etMaxMembers"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:hint="e.g. 10"
+                android:inputType="number"
+                android:singleLine="true"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#B9A8F5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Study Schedule"
+                android:textColor="#45405B"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:layout_marginTop="18dp" />
+
+            <EditText
+                android:id="@+id/etStudySchedule"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:hint="e.g. Friday, 8:00 PM"
+                android:singleLine="true"
+                android:textSize="14sp"
+                android:padding="12dp"
+                android:layout_marginTop="6dp"
+                android:backgroundTint="#B9A8F5" />
+
+            <Button
+                android:id="@+id/btnSubmitGroup"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:text="Create Study Group  →"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginTop="28dp"
+                android:backgroundTint="#5325E8"
+                android:textColor="#FFFFFF" />
+
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="💜  Learn together. Grow together."
+            android:textColor="#8A7BB5"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginTop="22dp"
+            android:layout_marginBottom="20dp" />
+
+    </LinearLayout>
+</ScrollView>
