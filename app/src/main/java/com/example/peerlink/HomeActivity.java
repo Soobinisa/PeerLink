@@ -1,4 +1,3 @@
-
 package com.example.peerlink;
 
 import android.content.Intent;
@@ -31,7 +30,7 @@ public class HomeActivity extends AppCompatActivity {
                 startActivity(new Intent(this, MainActivity.class)));
 
         btnExploreGroups.setOnClickListener(v ->
-                startActivity(new Intent(this, MainActivity.class)));
+                startActivity(new Intent(this, ExploreSessionsActivity.class)));
 
         btnCreateGroup.setOnClickListener(v ->
                 startActivity(new Intent(this, CreateGroupActivity.class)));
