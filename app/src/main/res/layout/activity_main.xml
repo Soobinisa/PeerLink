@@ -11,28 +11,26 @@
     <LinearLayout
         android:id="@+id/btnBackHome"
         android:layout_width="wrap_content"
-        android:layout_height="42dp"
+        android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:clickable="true"
-        android:focusable="true"
-        android:paddingEnd="12dp">
+        android:gravity="center_vertical">
 
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:src="@android:drawable/ic_media_previous"
-            android:tint="#5325E8"
-            android:contentDescription="Back to home"/>
-
-        <TextView
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Back to Home"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#5325E8"
-            android:layout_marginStart="6dp"/>
+            android:minHeight="48dp"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_back_pill"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:textColor="#5B2EFF"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconTint="#5B2EFF" />
     </LinearLayout>
 
     <!-- Page Heading -->
