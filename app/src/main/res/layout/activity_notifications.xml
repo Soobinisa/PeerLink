@@ -14,16 +14,22 @@
         android:paddingHorizontal="20dp"
         android:background="#FFFFFF">
 
-        <ImageView
-            android:id="@+id/btnBackNotif"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:src="@android:drawable/ic_media_previous"
-            android:contentDescription="Back"
-            android:padding="5dp"
-            android:clickable="true"
-            android:focusable="true"
-            app:tint="#5325E8" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_back_pill"
+            android:text="Back"
+            android:textAllCaps="false"
+            android:textColor="#5B2EFF"
+            app:backgroundTint="@null"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconTint="#5B2EFF" />
 
         <TextView
             android:layout_width="0dp"

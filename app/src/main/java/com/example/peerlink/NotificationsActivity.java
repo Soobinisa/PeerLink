@@ -1,12 +1,12 @@
-
 package com.example.peerlink;
 
+import android.content.Intent;
 import android.os.Bundle;
-import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,7 +26,7 @@ public class NotificationsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notifications);
 
-        ImageView btnBack = findViewById(R.id.btnBackNotif);
+        MaterialButton btnBack = findViewById(R.id.btnBack);
         TextView tvReadAll = findViewById(R.id.tvReadAll);
         TextView tvClearAll = findViewById(R.id.tvClearAll);
 
@@ -70,9 +70,7 @@ public class NotificationsActivity extends AppCompatActivity {
 
         unreadAdapter = new NotificationAdapter(unreadList,
                 (position, item) -> {
-
                     if (position != RecyclerView.NO_POSITION) {
-
                         unreadList.remove(position);
                         unreadAdapter.notifyItemRemoved(position);
 
@@ -93,12 +91,16 @@ public class NotificationsActivity extends AppCompatActivity {
         rvUnread.setAdapter(unreadAdapter);
         rvRead.setAdapter(readAdapter);
 
-        btnBack.setOnClickListener(v -> finish());
+        btnBack.setOnClickListener(v -> {
+            if (isTaskRoot()) {
+                Intent intent = new Intent(NotificationsActivity.this, HomeActivity.class);
+                startActivity(intent);
+            }
+            finish();
+        });
 
         tvReadAll.setOnClickListener(v -> {
-
             if (!unreadList.isEmpty()) {
-
                 for (NotificationItem item : unreadList) {
                     item.setRead(true);
                 }
@@ -114,7 +116,6 @@ public class NotificationsActivity extends AppCompatActivity {
         });
 
         tvClearAll.setOnClickListener(v -> {
-
             readList.clear();
             readAdapter.notifyDataSetChanged();
 
@@ -125,7 +126,6 @@ public class NotificationsActivity extends AppCompatActivity {
     }
 
     private void updateEmptyMessages() {
-
         if (unreadList.isEmpty()) {
             tvUnreadEmpty.setText("You're all caught up! 🎉");
         }
