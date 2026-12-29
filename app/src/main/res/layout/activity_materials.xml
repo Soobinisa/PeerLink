@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F7F5FF"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnBackMaterials"
+        android:layout_width="wrap_content"
+        android:layout_height="42dp"
+        android:backgroundTint="#673AB7"
+        android:text="← Back"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        app:cornerRadius="21dp" />
+
+    <TextView
+        android:id="@+id/tvMaterialsTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Materials"
+        android:textColor="#1B1238"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvMaterialsGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Study Group"
+        android:textColor="#673AB7"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvEmptyMaterials"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="No shared materials yet. Use Share Notes to upload a photo."
+        android:textColor="#5C5775"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvMaterials"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1" />
+</LinearLayout>

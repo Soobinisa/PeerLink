@@ -15,10 +15,19 @@ import java.util.List;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "PeerLink.db";
-    private static final int DATABASE_VERSION = 3;
+    private static final int DATABASE_VERSION = 4;
 
     private static final String TABLE_GROUPS = "study_groups";
     private static final String TABLE_USERS = "users";
+
+    // ---- For Materials ----
+    private static final String TABLE_MATERIALS = "group_materials";
+    private static final String COL_MAT_ID = "id";
+    private static final String COL_MAT_GROUP_ID = "group_id";
+    private static final String COL_MAT_TITLE = "title";
+    private static final String COL_MAT_FILE_PATH = "file_path";
+    private static final String COL_MAT_TYPE = "type";
+    private static final String COL_MAT_CREATED_AT = "created_at";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -44,6 +53,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.execSQL(createGroupsTable);
         db.execSQL(createUsersTable);
+
+        String createMaterialsTable = "CREATE TABLE IF NOT EXISTS " + TABLE_MATERIALS + " ("
+                + COL_MAT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_MAT_GROUP_ID + " INTEGER NOT NULL, "
+                + COL_MAT_TITLE + " TEXT NOT NULL, "
+                + COL_MAT_FILE_PATH + " TEXT NOT NULL, "
+                + COL_MAT_TYPE + " TEXT DEFAULT 'image', "
+                + COL_MAT_CREATED_AT + " INTEGER NOT NULL)";
+        db.execSQL(createMaterialsTable);
     }
 
     @Override
@@ -62,6 +80,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                     "full_name TEXT NOT NULL, " +
                     "email TEXT NOT NULL UNIQUE, " +
                     "password_hash TEXT NOT NULL)");
+        }
+
+        if (oldVersion < 4) {
+            String createMaterialsTable = "CREATE TABLE IF NOT EXISTS " + TABLE_MATERIALS + " ("
+                    + COL_MAT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + COL_MAT_GROUP_ID + " INTEGER NOT NULL, "
+                    + COL_MAT_TITLE + " TEXT NOT NULL, "
+                    + COL_MAT_FILE_PATH + " TEXT NOT NULL, "
+                    + COL_MAT_TYPE + " TEXT DEFAULT 'image', "
+                    + COL_MAT_CREATED_AT + " INTEGER NOT NULL)";
+            db.execSQL(createMaterialsTable);
         }
     }
 
@@ -136,7 +165,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // ==================== Study Groups ====================
 
-    // Create a new study group
     public boolean insertGroup(String title, String category,
                                String description, int maxMembers,
                                String schedule) {
@@ -158,27 +186,23 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result != -1;
     }
 
-    // Get all groups for Find Groups page
     public List<StudyGroup> getAllGroups() {
         return getGroups("SELECT id, title, category, max_members, schedule " +
                 "FROM " + TABLE_GROUPS + " ORDER BY id DESC");
     }
 
-    // Get groups created by this user
     public List<StudyGroup> getCreatedGroups() {
         return getGroups("SELECT id, title, category, max_members, schedule " +
                 "FROM " + TABLE_GROUPS +
                 " WHERE created_by_me = 1 ORDER BY id DESC");
     }
 
-    // Get groups joined by this user
     public List<StudyGroup> getJoinedGroups() {
         return getGroups("SELECT id, title, category, max_members, schedule " +
                 "FROM " + TABLE_GROUPS +
                 " WHERE is_joined = 1 ORDER BY id DESC");
     }
 
-    // Shared method to retrieve group data
     private List<StudyGroup> getGroups(String query) {
 
         List<StudyGroup> groupList = new ArrayList<>();
@@ -208,7 +232,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return groupList;
     }
 
-    // Join a group
     public boolean joinGroup(int groupId) {
 
         SQLiteDatabase db = this.getWritableDatabase();
@@ -227,7 +250,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result > 0;
     }
 
-    // Leave a group
     public boolean leaveGroup(int groupId) {
 
         SQLiteDatabase db = this.getWritableDatabase();
@@ -244,5 +266,47 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.close();
         return result > 0;
+    }
+
+    // ==================== Materials ====================
+
+    public long insertGroupMaterial(int groupId, String title, String filePath, String type) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_MAT_GROUP_ID, groupId);
+        values.put(COL_MAT_TITLE, title);
+        values.put(COL_MAT_FILE_PATH, filePath);
+        values.put(COL_MAT_TYPE, type);
+        values.put(COL_MAT_CREATED_AT, System.currentTimeMillis());
+        return db.insert(TABLE_MATERIALS, null, values);
+    }
+
+    public List<GroupMaterial> getMaterialsForGroup(int groupId) {
+        List<GroupMaterial> items = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor cursor = db.query(
+                TABLE_MATERIALS,
+                null,
+                COL_MAT_GROUP_ID + " = ?",
+                new String[]{String.valueOf(groupId)},
+                null,
+                null,
+                COL_MAT_CREATED_AT + " DESC"
+        );
+        if (cursor != null) {
+            try {
+                while (cursor.moveToNext()) {
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow(COL_MAT_ID));
+                    String title = cursor.getString(cursor.getColumnIndexOrThrow(COL_MAT_TITLE));
+                    String filePath = cursor.getString(cursor.getColumnIndexOrThrow(COL_MAT_FILE_PATH));
+                    String type = cursor.getString(cursor.getColumnIndexOrThrow(COL_MAT_TYPE));
+                    long createdAt = cursor.getLong(cursor.getColumnIndexOrThrow(COL_MAT_CREATED_AT));
+                    items.add(new GroupMaterial(id, groupId, title, filePath, type, createdAt));
+                }
+            } finally {
+                cursor.close();
+            }
+        }
+        return items;
     }
 }
