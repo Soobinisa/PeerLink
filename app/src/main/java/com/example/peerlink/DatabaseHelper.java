@@ -86,8 +86,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             String createMaterialsTable = "CREATE TABLE IF NOT EXISTS " + TABLE_MATERIALS + " ("
                     + COL_MAT_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                     + COL_MAT_GROUP_ID + " INTEGER NOT NULL, "
-                    + COL_MAT_TITLE + " TEXT NOT NULL, "
-                    + COL_MAT_FILE_PATH + " TEXT NOT NULL, "
+                    + COL_MAT_TITLE + " TEXT NOT NULL, " +
+                    COL_MAT_FILE_PATH + " TEXT NOT NULL, "
                     + COL_MAT_TYPE + " TEXT DEFAULT 'image', "
                     + COL_MAT_CREATED_AT + " INTEGER NOT NULL)";
             db.execSQL(createMaterialsTable);
@@ -266,6 +266,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         db.close();
         return result > 0;
+    }
+
+    public boolean deleteGroup(int groupId) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete(
+                    TABLE_MATERIALS,
+                    COL_MAT_GROUP_ID + " = ?",
+                    new String[]{String.valueOf(groupId)}
+            );
+            int rowsDeleted = db.delete(
+                    TABLE_GROUPS,
+                    "id = ?",
+                    new String[]{String.valueOf(groupId)}
+            );
+            db.setTransactionSuccessful();
+            return rowsDeleted > 0;
+        } finally {
+            db.endTransaction();
+        }
     }
 
     // ==================== Materials ====================

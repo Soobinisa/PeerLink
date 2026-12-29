@@ -1,4 +1,3 @@
-
 package com.example.peerlink;
 
 import android.content.Context;
@@ -54,14 +53,19 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
         holder.tvMembers.setText(group.getMembers());
         holder.tvSchedule.setText(group.getSchedule());
 
-        holder.btnAction.setVisibility(
-                showingJoined ? View.VISIBLE : View.GONE
-        );
-
         if (showingJoined) {
+            holder.btnAction.setVisibility(View.VISIBLE);
+            holder.btnDelete.setVisibility(View.GONE);
             holder.btnAction.setText("Leave Group");
             holder.btnAction.setOnClickListener(v ->
                     listener.onAction(group, "leave")
+            );
+        } else {
+            holder.btnAction.setVisibility(View.GONE);
+            holder.btnDelete.setVisibility(View.VISIBLE);
+            holder.btnDelete.setText("Delete Group");
+            holder.btnDelete.setOnClickListener(v ->
+                    listener.onAction(group, "delete")
             );
         }
 
@@ -72,7 +76,7 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
                     context, GroupDetailsActivity.class
             );
 
-            intent.putExtra("groupId", group.getId());
+            intent.putExtra("id", group.getId());
             intent.putExtra("title", group.getTitle());
             intent.putExtra("category", group.getCategory());
             intent.putExtra("members", group.getMembers());
@@ -90,7 +94,7 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
     static class GroupViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvTitle, tvCategory, tvMembers, tvSchedule;
-        Button btnAction;
+        Button btnAction, btnDelete;
 
         public GroupViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -100,6 +104,7 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
             tvMembers = itemView.findViewById(R.id.tvMyGroupMembers);
             tvSchedule = itemView.findViewById(R.id.tvMyGroupSchedule);
             btnAction = itemView.findViewById(R.id.btnMyGroupAction);
+            btnDelete = itemView.findViewById(R.id.btnMyGroupDelete);
         }
     }
 }

@@ -11,6 +11,7 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -140,6 +141,25 @@ public class MyGroupActivity extends AppCompatActivity {
                             Toast.makeText(this, "You left the group.", Toast.LENGTH_SHORT).show();
                             loadGroups();
                         }
+                    } else if ("delete".equals(action)) {
+                        new AlertDialog.Builder(this)
+                                .setTitle("Delete Group")
+                                .setMessage("Delete \"" + group.getTitle() + "\"? This cannot be undone.")
+                                .setPositiveButton("Delete", (dialog, which) -> {
+                                    if (group.getId() <= 0) {
+                                        Toast.makeText(this, "Invalid group ID.", Toast.LENGTH_SHORT).show();
+                                        return;
+                                    }
+                                    boolean deleted = databaseHelper.deleteGroup(group.getId());
+                                    if (deleted) {
+                                        Toast.makeText(this, "Group deleted.", Toast.LENGTH_SHORT).show();
+                                        loadGroups();
+                                    } else {
+                                        Toast.makeText(this, "Could not delete group.", Toast.LENGTH_SHORT).show();
+                                    }
+                                })
+                                .setNegativeButton("Cancel", null)
+                                .show();
                     }
                 }
         );
