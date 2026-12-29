@@ -1,46 +1,51 @@
 package com.example.peerlink;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class SplashActivity extends AppCompatActivity {
 
     private static final long SPLASH_DELAY_MS = 1200L;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private Runnable navigateRunnable;
+
+    private final Handler splashHandler = new Handler(Looper.getMainLooper());
+    private FirebaseAuth mAuth;
+    private Runnable navigationRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
-        navigateRunnable = () -> {
-            SharedPreferences prefs = getSharedPreferences("peerlink_session", MODE_PRIVATE);
-            boolean isLoggedIn = prefs.getBoolean("is_logged_in", false);
+        mAuth = FirebaseAuth.getInstance();
 
-            Intent intent;
-            if (isLoggedIn) {
-                intent = new Intent(SplashActivity.this, HomeActivity.class);
-                intent.putExtra("user_name", prefs.getString("user_name", ""));
-            } else {
-                intent = new Intent(SplashActivity.this, LoginActivity.class);
-            }
+        navigationRunnable = this::routeFromSession;
+        splashHandler.postDelayed(navigationRunnable, SPLASH_DELAY_MS);
+    }
 
-            startActivity(intent);
-            finish();
-        };
+    private void routeFromSession() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
 
-        handler.postDelayed(navigateRunnable, SPLASH_DELAY_MS);
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        Class<?> targetActivity = (currentUser != null) ? HomeActivity.class : LoginActivity.class;
+
+        Intent intent = new Intent(SplashActivity.this, targetActivity);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 
     @Override
     protected void onDestroy() {
+        splashHandler.removeCallbacks(navigationRunnable);
         super.onDestroy();
-        handler.removeCallbacks(navigateRunnable);
     }
 }

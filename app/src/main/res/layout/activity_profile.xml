@@ -73,6 +73,15 @@
                 android:layout_marginTop="4dp"/>
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/tvUserEmail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="13sp"
+            android:textColor="#5325E8"
+            android:layout_marginTop="4dp" />
+
         <!-- Personal Information -->
         <TextView
             android:layout_width="match_parent"

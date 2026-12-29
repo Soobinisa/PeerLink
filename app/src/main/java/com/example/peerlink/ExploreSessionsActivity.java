@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.location.Address;
 import android.location.Geocoder;
+import android.location.Location;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.inputmethod.EditorInfo;
@@ -26,6 +27,7 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.Dash;
 import com.google.android.gms.maps.model.Gap;
 import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.LatLngBounds;
 import com.google.android.gms.maps.model.Marker;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.android.gms.maps.model.PatternItem;
@@ -45,14 +47,15 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
     private GoogleMap mMap;
     private FusedLocationProviderClient client;
     private Polyline routeLine;
+    private Marker destinationMarker;
 
-    private LatLng userPoint = new LatLng(3.0695, 101.5015);
-    private LatLng selectedPoint = new LatLng(3.0718, 101.5037);
-    private String selectedLocationName = "Library Level 2";
-    private int selectedPeerCount = 4;
-    private boolean joined = false;
+    private LatLng userPoint = null;
+    private LatLng selectedPoint = null;
+    private String selectedLocationName = "";
+    private boolean destinationConfirmed = false;
 
     private TextView tvSessionLocation;
+    private TextView tvSessionType;
     private TextView tvSessionTitle;
     private TextView tvSessionMeta;
     private MaterialButton btnJoinSession;
@@ -65,6 +68,7 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         client = LocationServices.getFusedLocationProviderClient(this);
 
         tvSessionLocation = findViewById(R.id.tvSessionLocation);
+        tvSessionType = findViewById(R.id.tvSessionType);
         tvSessionTitle = findViewById(R.id.tvSessionTitle);
         tvSessionMeta = findViewById(R.id.tvSessionMeta);
         btnJoinSession = findViewById(R.id.btnJoinSession);
@@ -102,29 +106,50 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         });
 
         btnRecenter.setOnClickListener(v -> {
-            if (mMap != null) mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(selectedPoint, 17f));
+            if (mMap == null) return;
+            if (userPoint != null && selectedPoint != null) {
+                focusRouteBounds();
+            } else if (selectedPoint != null) {
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(selectedPoint, 17f));
+            } else if (userPoint != null) {
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(userPoint, 16.5f));
+            } else {
+                checkLocationPermission();
+            }
         });
 
         btnDirections.setOnClickListener(v -> {
+            if (selectedPoint == null) {
+                Toast.makeText(this, "Please choose a destination first.", Toast.LENGTH_SHORT).show();
+                return;
+            }
             Uri uri = Uri.parse("google.navigation:q=" + selectedPoint.latitude + "," + selectedPoint.longitude);
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
             intent.setPackage("com.google.android.apps.maps");
             if (intent.resolveActivity(getPackageManager()) != null) {
                 startActivity(intent);
             } else {
-                startActivity(new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("geo:" + selectedPoint.latitude + "," + selectedPoint.longitude)));
+                startActivity(new Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("geo:" + selectedPoint.latitude + "," + selectedPoint.longitude
+                                + "?q=" + Uri.encode(selectedLocationName))
+                ));
             }
         });
 
         btnJoinSession.setOnClickListener(v -> {
-            joined = !joined;
-            int displayPeers = joined ? selectedPeerCount + 1 : selectedPeerCount;
-            btnJoinSession.setText(joined ? "Joined" : "Join Session");
-            tvSessionMeta.setText("356 m   •   " + displayPeers + " Peers");
+            if (selectedPoint == null) {
+                Toast.makeText(this, "Search or long-press the map to choose a location.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            destinationConfirmed = !destinationConfirmed;
+            btnJoinSession.setText(destinationConfirmed ? "Destination Set" : "Set Destination");
+            updateRouteAndMeta();
             Toast.makeText(
                     this,
-                    joined ? "Joined " + selectedLocationName : "Left " + selectedLocationName,
+                    destinationConfirmed
+                            ? "Destination locked: " + selectedLocationName
+                            : "Destination lock cleared",
                     Toast.LENGTH_SHORT
             ).show();
         });
@@ -142,59 +167,108 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
     public void onMapReady(@NonNull GoogleMap googleMap) {
         mMap = googleMap;
         mMap.getUiSettings().setZoomControlsEnabled(false);
+        mMap.getUiSettings().setCompassEnabled(true);
 
-        LatLng peer1 = new LatLng(3.0732, 101.5018);
-        LatLng peer2 = new LatLng(3.0706, 101.5054);
-
-        Marker mLibrary = mMap.addMarker(new MarkerOptions()
-                .position(selectedPoint)
-                .title("Library Level 2"));
-        if (mLibrary != null) mLibrary.setTag(new String[]{"Library Level 2", "ICT602 · Quiz 2 Prep", "4"});
-
-        Marker mPeer1 = mMap.addMarker(new MarkerOptions()
-                .position(peer1)
-                .title("Faculty of Computing"));
-        if (mPeer1 != null) mPeer1.setTag(new String[]{"Faculty of Computing", "ICT550 · Data Lab", "3"});
-
-        Marker mPeer2 = mMap.addMarker(new MarkerOptions()
-                .position(peer2)
-                .title("Student Centre"));
-        if (mPeer2 != null) mPeer2.setTag(new String[]{"Student Centre", "CSC574 · Group Review", "5"});
-
-        drawDashedRoute(userPoint, selectedPoint);
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(selectedPoint, 16.5f));
-
-        mMap.setOnMarkerClickListener(marker -> {
-            Object tag = marker.getTag();
-            if (tag instanceof String[]) {
-                String[] info = (String[]) tag;
-                selectedPoint = marker.getPosition();
-                selectedLocationName = info[0];
-                selectedPeerCount = Integer.parseInt(info[2]);
-                joined = false;
-
-                tvSessionLocation.setText(info[0]);
-                tvSessionTitle.setText(info[1]);
-                tvSessionMeta.setText("356 m   •   " + info[2] + " Peers");
-                btnJoinSession.setText("Join Session");
-
-                drawDashedRoute(userPoint, selectedPoint);
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(selectedPoint, 17f));
-            }
-            return true;
+        // Long-press the map to set a custom destination
+        mMap.setOnMapLongClickListener(latLng -> {
+            String label = resolveAddressLabel(latLng);
+            setDestination(latLng, label, "Custom Pin", true);
         });
 
         checkLocationPermission();
     }
 
+    private void setDestination(LatLng target, String name, String typeLabel, boolean animateCamera) {
+        selectedPoint = target;
+        selectedLocationName = name;
+        destinationConfirmed = false;
+
+        if (destinationMarker != null) {
+            destinationMarker.remove();
+            destinationMarker = null;
+        }
+        if (mMap != null) {
+            destinationMarker = mMap.addMarker(new MarkerOptions()
+                    .position(target)
+                    .title(name));
+            if (destinationMarker != null) {
+                destinationMarker.showInfoWindow();
+            }
+        }
+
+        tvSessionLocation.setText(name);
+        tvSessionType.setText(typeLabel);
+        tvSessionTitle.setText("User-selected location");
+        btnJoinSession.setText("Set Destination");
+
+        updateRouteAndMeta();
+
+        if (animateCamera && mMap != null) {
+            if (userPoint != null) {
+                focusRouteBounds();
+            } else {
+                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(target, 16.5f));
+            }
+        }
+    }
+
+    private void updateRouteAndMeta() {
+        if (selectedPoint == null) return;
+
+        if (userPoint == null) {
+            tvSessionMeta.setText("Waiting for your GPS location...");
+            return;
+        }
+
+        drawDashedRoute(userPoint, selectedPoint);
+
+        float[] results = new float[1];
+        Location.distanceBetween(
+                userPoint.latitude, userPoint.longitude,
+                selectedPoint.latitude, selectedPoint.longitude,
+                results
+        );
+        float meters = results[0];
+        String distanceText = meters >= 1000f
+                ? String.format(Locale.getDefault(), "%.2f km", meters / 1000f)
+                : Math.round(meters) + " m";
+
+        String statusText = destinationConfirmed ? "Ready to navigate" : "GPS route active";
+        tvSessionMeta.setText(distanceText + "   •   " + statusText);
+    }
+
+    private void focusRouteBounds() {
+        if (mMap == null || userPoint == null || selectedPoint == null) return;
+        LatLngBounds bounds = new LatLngBounds.Builder()
+                .include(userPoint)
+                .include(selectedPoint)
+                .build();
+        mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 140));
+    }
+
+    private String resolveAddressLabel(LatLng latLng) {
+        Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address addr = addresses.get(0);
+                if (addr.getThoroughfare() != null) return addr.getThoroughfare();
+                if (addr.getFeatureName() != null) return addr.getFeatureName();
+            }
+        } catch (IOException ignored) {
+        }
+        return String.format(Locale.getDefault(), "%.4f, %.4f", latLng.latitude, latLng.longitude);
+    }
+
     private void drawDashedRoute(LatLng start, LatLng end) {
+        if (mMap == null) return;
         if (routeLine != null) routeLine.remove();
         List<PatternItem> pattern = Arrays.asList(new Dash(24f), new Gap(16f));
         routeLine = mMap.addPolyline(new PolylineOptions()
                 .add(start, end)
                 .color(Color.parseColor("#5B2EFF"))
                 .width(8f)
-               );
+                .pattern(pattern));
     }
 
     private void searchLocation(String query) {
@@ -205,11 +279,8 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
             if (results != null && !results.isEmpty()) {
                 Address address = results.get(0);
                 LatLng target = new LatLng(address.getLatitude(), address.getLongitude());
-                selectedPoint = target;
-                selectedLocationName = query;
-                tvSessionLocation.setText(query);
-                mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(target, 16.5f));
-                drawDashedRoute(userPoint, target);
+                String label = address.getFeatureName() != null ? address.getFeatureName() : query;
+                setDestination(target, label, "Search", true);
             } else {
                 Toast.makeText(this, "Location not found", Toast.LENGTH_SHORT).show();
             }
@@ -232,13 +303,21 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         client.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
                 userPoint = new LatLng(location.getLatitude(), location.getLongitude());
-                drawDashedRoute(userPoint, selectedPoint);
+                if (selectedPoint == null) {
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(userPoint, 16.5f));
+                } else {
+                    updateRouteAndMeta();
+                }
             }
         });
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == LOCATION_PERMISSION_REQUEST_CODE
                 && grantResults.length > 0

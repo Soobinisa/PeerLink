@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5F3FA">
 
-    <!-- Header (matches Notifications & Find Groups purple) -->
+    <!-- Header -->
     <LinearLayout
         android:id="@+id/headerBar"
         android:layout_width="0dp"
@@ -76,14 +77,17 @@
             android:background="@android:color/transparent"
             android:drawableStart="@android:drawable/ic_menu_search"
             android:drawablePadding="10dp"
-            android:hint="Search location"
+            android:hint="Search destination or long-press map"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:paddingHorizontal="16dp"
-            android:singleLine="true" />
+            android:singleLine="true"
+            android:textColor="#111827"
+            android:textColorHint="#6B7280"
+            android:textSize="14sp" />
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Peer Locations Pill -->
+    <!-- GPS Hint Pill -->
     <TextView
         android:id="@+id/tvPeerCount"
         android:layout_width="wrap_content"
@@ -93,9 +97,9 @@
         android:background="@drawable/bg_back_pill"
         android:paddingHorizontal="14dp"
         android:paddingVertical="8dp"
-        android:text="• 3 peer locations"
+        android:text="• GPS route  ·  Long-press map to pin"
         android:textColor="#5B2EFF"
-        android:textSize="13sp"
+        android:textSize="12sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/searchCard" />
@@ -153,7 +157,7 @@
             app:iconTint="#5B2EFF" />
     </LinearLayout>
 
-    <!-- Bottom Session Card -->
+    <!-- Bottom Destination Card (User-Driven) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/bottomSessionCard"
         android:layout_width="0dp"
@@ -182,10 +186,12 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Library Level 2"
+                    android:hint="Select a location on the map"
                     android:textColor="#111827"
+                    android:textColorHint="#6B7280"
                     android:textSize="22sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    tools:text="Destination" />
 
                 <TextView
                     android:id="@+id/tvSessionType"
@@ -194,7 +200,7 @@
                     android:background="@drawable/bg_back_pill"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="6dp"
-                    android:text="Physical"
+                    android:text="GPS"
                     android:textColor="#5B2EFF"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -205,8 +211,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="ICT602 · Quiz 2 Prep"
+                android:hint="Search or long-press the map"
                 android:textColor="#5B2EFF"
+                android:textColorHint="#6B7280"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -215,8 +222,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="356 m   •   4 Peers"
+                android:hint="Distance will be calculated from your GPS"
                 android:textColor="#4B5563"
+                android:textColorHint="#6B7280"
                 android:textSize="14sp" />
 
             <LinearLayout
@@ -244,8 +252,9 @@
                     android:layout_height="52dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="Join Session"
+                    android:text="Set Destination"
                     android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
                     app:backgroundTint="#5B2EFF"
                     app:cornerRadius="26dp" />
             </LinearLayout>
