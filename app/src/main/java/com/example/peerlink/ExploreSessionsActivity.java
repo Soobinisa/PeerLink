@@ -24,6 +24,7 @@ import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
 import com.google.android.gms.maps.OnMapReadyCallback;
 import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
 import com.google.android.gms.maps.model.Dash;
 import com.google.android.gms.maps.model.Gap;
 import com.google.android.gms.maps.model.LatLng;
@@ -47,9 +48,12 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
     private GoogleMap mMap;
     private FusedLocationProviderClient client;
     private Polyline routeLine;
+    private Marker currentLocationMarker;
     private Marker destinationMarker;
 
     private LatLng userPoint = null;
+    private String currentAreaName = "Waiting for GPS...";
+
     private LatLng selectedPoint = null;
     private String selectedLocationName = "";
     private boolean destinationConfirmed = false;
@@ -123,18 +127,15 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
                 Toast.makeText(this, "Please choose a destination first.", Toast.LENGTH_SHORT).show();
                 return;
             }
-            Uri uri = Uri.parse("google.navigation:q=" + selectedPoint.latitude + "," + selectedPoint.longitude);
+            String originParam = userPoint != null
+                    ? "&origin=" + userPoint.latitude + "," + userPoint.longitude
+                    : "";
+            Uri uri = Uri.parse("https://www.google.com/maps/dir/?api=1"
+                    + originParam
+                    + "&destination=" + selectedPoint.latitude + "," + selectedPoint.longitude
+                    + "&travelmode=driving");
             Intent intent = new Intent(Intent.ACTION_VIEW, uri);
-            intent.setPackage("com.google.android.apps.maps");
-            if (intent.resolveActivity(getPackageManager()) != null) {
-                startActivity(intent);
-            } else {
-                startActivity(new Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("geo:" + selectedPoint.latitude + "," + selectedPoint.longitude
-                                + "?q=" + Uri.encode(selectedLocationName))
-                ));
-            }
+            startActivity(intent);
         });
 
         btnJoinSession.setOnClickListener(v -> {
@@ -148,7 +149,7 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
             Toast.makeText(
                     this,
                     destinationConfirmed
-                            ? "Destination locked: " + selectedLocationName
+                            ? "Destination locked from " + currentAreaName + " to " + selectedLocationName
                             : "Destination lock cleared",
                     Toast.LENGTH_SHORT
             ).show();
@@ -169,13 +170,29 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         mMap.getUiSettings().setZoomControlsEnabled(false);
         mMap.getUiSettings().setCompassEnabled(true);
 
-        // Long-press the map to set a custom destination
+        // Long-press the map to set a destination
         mMap.setOnMapLongClickListener(latLng -> {
             String label = resolveAddressLabel(latLng);
             setDestination(latLng, label, "Custom Pin", true);
         });
 
         checkLocationPermission();
+    }
+
+    private void updateCurrentLocationMarker(LatLng point) {
+        userPoint = point;
+        currentAreaName = resolveAreaLabel(point);
+
+        if (mMap == null) return;
+        if (currentLocationMarker != null) {
+            currentLocationMarker.remove();
+        }
+        currentLocationMarker = mMap.addMarker(new MarkerOptions()
+                .position(point)
+                .title("Your Location: " + currentAreaName)
+                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)));
+
+        tvSessionTitle.setText("From: " + currentAreaName);
     }
 
     private void setDestination(LatLng target, String name, String typeLabel, boolean animateCamera) {
@@ -190,7 +207,8 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         if (mMap != null) {
             destinationMarker = mMap.addMarker(new MarkerOptions()
                     .position(target)
-                    .title(name));
+                    .title("Destination: " + name)
+                    .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET)));
             if (destinationMarker != null) {
                 destinationMarker.showInfoWindow();
             }
@@ -198,7 +216,7 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
 
         tvSessionLocation.setText(name);
         tvSessionType.setText(typeLabel);
-        tvSessionTitle.setText("User-selected location");
+        tvSessionTitle.setText("From: " + currentAreaName);
         btnJoinSession.setText("Set Destination");
 
         updateRouteAndMeta();
@@ -213,7 +231,12 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
     }
 
     private void updateRouteAndMeta() {
-        if (selectedPoint == null) return;
+        tvSessionTitle.setText("From: " + currentAreaName);
+
+        if (selectedPoint == null) {
+            tvSessionMeta.setText("Current area: " + currentAreaName);
+            return;
+        }
 
         if (userPoint == null) {
             tvSessionMeta.setText("Waiting for your GPS location...");
@@ -233,8 +256,8 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
                 ? String.format(Locale.getDefault(), "%.2f km", meters / 1000f)
                 : Math.round(meters) + " m";
 
-        String statusText = destinationConfirmed ? "Ready to navigate" : "GPS route active";
-        tvSessionMeta.setText(distanceText + "   •   " + statusText);
+        String statusText = destinationConfirmed ? "Ready to navigate" : "Route active";
+        tvSessionMeta.setText(distanceText + "  •  To: " + selectedLocationName + " (" + statusText + ")");
     }
 
     private void focusRouteBounds() {
@@ -246,6 +269,27 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 140));
     }
 
+    private String resolveAreaLabel(LatLng latLng) {
+        Geocoder geocoder = new Geocoder(this, Locale.getDefault());
+        try {
+            List<Address> addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1);
+            if (addresses != null && !addresses.isEmpty()) {
+                Address addr = addresses.get(0);
+                if (addr.getSubLocality() != null && addr.getLocality() != null) {
+                    return addr.getSubLocality() + ", " + addr.getLocality();
+                }
+                if (addr.getLocality() != null) {
+                    return addr.getLocality();
+                }
+                if (addr.getSubAdminArea() != null) {
+                    return addr.getSubAdminArea();
+                }
+            }
+        } catch (IOException ignored) {
+        }
+        return String.format(Locale.getDefault(), "%.4f, %.4f", latLng.latitude, latLng.longitude);
+    }
+
     private String resolveAddressLabel(LatLng latLng) {
         Geocoder geocoder = new Geocoder(this, Locale.getDefault());
         try {
@@ -254,6 +298,7 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
                 Address addr = addresses.get(0);
                 if (addr.getThoroughfare() != null) return addr.getThoroughfare();
                 if (addr.getFeatureName() != null) return addr.getFeatureName();
+                if (addr.getLocality() != null) return addr.getLocality();
             }
         } catch (IOException ignored) {
         }
@@ -302,9 +347,12 @@ public class ExploreSessionsActivity extends AppCompatActivity implements OnMapR
         mMap.setMyLocationEnabled(true);
         client.getLastLocation().addOnSuccessListener(location -> {
             if (location != null) {
-                userPoint = new LatLng(location.getLatitude(), location.getLongitude());
+                LatLng now = new LatLng(location.getLatitude(), location.getLongitude());
+                updateCurrentLocationMarker(now);
+
                 if (selectedPoint == null) {
-                    mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(userPoint, 16.5f));
+                    mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(now, 16.5f));
+                    tvSessionMeta.setText("Current area: " + currentAreaName);
                 } else {
                     updateRouteAndMeta();
                 }

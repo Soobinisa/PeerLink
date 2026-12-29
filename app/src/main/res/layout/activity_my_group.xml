@@ -1,88 +1,109 @@
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="#F7F5FF"
-    android:padding="20dp">
+    android:orientation="vertical">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="My Groups"
-        android:textSize="27sp"
-        android:textStyle="bold"
-        android:textColor="#29213D"/>
+        android:background="#5325E8"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBackMyGroups"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:backgroundTint="#E9E2FF"
+            android:text="← Back"
+            android:textAllCaps="false"
+            android:textColor="#5325E8"
+            app:cornerRadius="10dp" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:text="My Groups"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
+        android:id="@+id/tvMyGroupsSubtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:text="Manage your study communities"
-        android:textSize="14sp"
-        android:textColor="#888194"/>
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="6dp"
+        android:text="Joined and created study groups"
+        android:textColor="#5C5775"
+        android:textSize="14sp" />
 
     <EditText
         android:id="@+id/etSearchGroups"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="22dp"
-        android:padding="14dp"
-        android:hint="Search your groups..."
-        android:singleLine="true"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="4dp"
         android:background="@android:drawable/edit_text"
-        android:drawableStart="@android:drawable/ic_menu_search"
-        android:textSize="14sp"/>
+        android:hint="Search by title or category..."
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginTop="18dp"
-        android:orientation="horizontal">
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="10dp">
 
         <Button
             android:id="@+id/btnJoined"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:text="Joined Groups"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:backgroundTint="#7654C8"
-            android:textColor="#FFFFFF"/>
+            android:text="Joined"
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/btnCreated"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:layout_marginStart="10dp"
-            android:text="Created Groups"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:backgroundTint="#FFFFFF"
-            android:textColor="#7654C8"/>
+            android:text="Created"
+            android:textAllCaps="false" />
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvEmptyGroups"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="You haven't joined any groups yet."
-        android:textColor="#888194"
-        android:textSize="15sp"
-        android:visibility="gone"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerMyGroups"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="20dp"
         android:clipToPadding="false"
-        android:paddingBottom="12dp"/>
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="20dp" />
 
+    <TextView
+        android:id="@+id/tvEmptyGroups"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:padding="24dp"
+        android:text="No study groups yet.\nTap Find Groups or Create Group to get started."
+        android:textAlignment="center"
+        android:textColor="#777777"
+        android:textSize="15sp"
+        android:visibility="gone" />
 </LinearLayout>

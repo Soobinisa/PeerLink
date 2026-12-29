@@ -17,6 +17,11 @@ public class HomeActivity extends AppCompatActivity {
         View btnFindGroups = findViewById(R.id.btnFindGroups);
         View btnCreateGroup = findViewById(R.id.btnCreateGroup);
         View btnMyGroups = findViewById(R.id.btnMyGroups);
+        View cardMyGroups = findViewById(R.id.cardMyGroups);
+        if (cardMyGroups != null) {
+            cardMyGroups.setOnClickListener(v ->
+                    startActivity(new Intent(HomeActivity.this, MyGroupActivity.class)));
+        }
 
         TextView tvNotification = findViewById(R.id.tvNotification);
         TextView tvNotificationBadge = findViewById(R.id.tvNotificationBadge);
