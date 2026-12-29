@@ -55,6 +55,7 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
 
         if (showingJoined) {
             holder.btnAction.setVisibility(View.VISIBLE);
+            holder.btnEdit.setVisibility(View.GONE);
             holder.btnDelete.setVisibility(View.GONE);
             holder.btnAction.setText("Leave Group");
             holder.btnAction.setOnClickListener(v ->
@@ -62,7 +63,12 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
             );
         } else {
             holder.btnAction.setVisibility(View.GONE);
+            holder.btnEdit.setVisibility(View.VISIBLE);
             holder.btnDelete.setVisibility(View.VISIBLE);
+            holder.btnEdit.setText("Edit");
+            holder.btnEdit.setOnClickListener(v ->
+                    listener.onAction(group, "edit")
+            );
             holder.btnDelete.setText("Delete Group");
             holder.btnDelete.setOnClickListener(v ->
                     listener.onAction(group, "delete")
@@ -94,7 +100,7 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
     static class GroupViewHolder extends RecyclerView.ViewHolder {
 
         TextView tvTitle, tvCategory, tvMembers, tvSchedule;
-        Button btnAction, btnDelete;
+        Button btnAction, btnEdit, btnDelete;
 
         public GroupViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -104,6 +110,7 @@ public class MyGroupsAdapter extends RecyclerView.Adapter<MyGroupsAdapter.GroupV
             tvMembers = itemView.findViewById(R.id.tvMyGroupMembers);
             tvSchedule = itemView.findViewById(R.id.tvMyGroupSchedule);
             btnAction = itemView.findViewById(R.id.btnMyGroupAction);
+            btnEdit = itemView.findViewById(R.id.btnMyGroupEdit);
             btnDelete = itemView.findViewById(R.id.btnMyGroupDelete);
         }
     }

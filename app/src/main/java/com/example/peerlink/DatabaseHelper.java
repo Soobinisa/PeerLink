@@ -286,9 +286,51 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             return rowsDeleted > 0;
         } finally {
             db.endTransaction();
+
+        }
+    }
+    public StudyGroup getGroupById(int groupId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        try (Cursor cursor = db.rawQuery(
+                "SELECT id, title, category, description, max_members, schedule " +
+                        "FROM " + TABLE_GROUPS + " WHERE id = ?",
+                new String[]{String.valueOf(groupId)})) {
+            if (cursor.moveToFirst()) {
+                int id = cursor.getInt(0);
+                String title = cursor.getString(1);
+                String category = cursor.getString(2);
+                int maxMembers = cursor.getInt(4);
+                String schedule = cursor.getString(5);
+                String members = "0/" + maxMembers + " members";
+                return new StudyGroup(id, title, category, members, schedule);
+            }
+            return null;
         }
     }
 
+    public boolean updateGroup(int groupId,
+                               String title,
+                               String category,
+                               String description,
+                               int maxMembers,
+                               String schedule) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("title", title.trim());
+        values.put("category", category.trim());
+        values.put("description", description.trim());
+        values.put("max_members", maxMembers);
+        values.put("schedule", schedule.trim());
+
+        int rowsUpdated = db.update(
+                TABLE_GROUPS,
+                values,
+                "id = ?",
+                new String[]{String.valueOf(groupId)}
+        );
+        db.close();
+        return rowsUpdated > 0;
+    }
     // ==================== Materials ====================
 
     public long insertGroupMaterial(int groupId, String title, String filePath, String type) {

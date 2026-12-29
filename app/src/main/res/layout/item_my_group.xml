@@ -61,13 +61,25 @@
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:backgroundTint="#7654C8"/>
-        <Button
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMyGroupDelete"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="Delete Group"
+            android:textColor="@android:color/white"
+            android:visibility="gone"
+            app:backgroundTint="#C62828" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnMyGroupEdit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Edit"
             android:visibility="gone" />
+
     </LinearLayout>
 
 </androidx.cardview.widget.CardView>

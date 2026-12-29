@@ -4,10 +4,12 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -141,6 +143,8 @@ public class MyGroupActivity extends AppCompatActivity {
                             Toast.makeText(this, "You left the group.", Toast.LENGTH_SHORT).show();
                             loadGroups();
                         }
+                    } else if ("edit".equals(action)) {
+                        showEditGroupDialog(group);
                     } else if ("delete".equals(action)) {
                         new AlertDialog.Builder(this)
                                 .setTitle("Delete Group")
@@ -180,6 +184,84 @@ public class MyGroupActivity extends AppCompatActivity {
             tvEmptyGroups.setVisibility(View.GONE);
             recyclerMyGroups.setVisibility(View.VISIBLE);
         }
+    }
+
+    private void showEditGroupDialog(StudyGroup group) {
+        if (group.getId() <= 0) {
+            Toast.makeText(this, "Invalid group ID.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        container.setPadding(pad, pad, pad, pad);
+
+        EditText etTitle = new EditText(this);
+        etTitle.setHint("Title");
+        etTitle.setText(group.getTitle());
+        container.addView(etTitle);
+
+        EditText etCategory = new EditText(this);
+        etCategory.setHint("Category");
+        etCategory.setText(group.getCategory());
+        container.addView(etCategory);
+
+        EditText etDescription = new EditText(this);
+        etDescription.setHint("Description");
+        container.addView(etDescription);
+
+        EditText etMaxMembers = new EditText(this);
+        etMaxMembers.setHint("Max members (e.g. 5)");
+        etMaxMembers.setInputType(InputType.TYPE_CLASS_NUMBER);
+        container.addView(etMaxMembers);
+
+        EditText etSchedule = new EditText(this);
+        etSchedule.setHint("Schedule");
+        etSchedule.setText(group.getSchedule());
+        container.addView(etSchedule);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Edit Group")
+                .setView(container)
+                .setPositiveButton("Save", (dialog, which) -> {
+                    String newTitle = etTitle.getText().toString().trim();
+                    String newCategory = etCategory.getText().toString().trim();
+                    String newDesc = etDescription.getText().toString().trim();
+                    String newSchedule = etSchedule.getText().toString().trim();
+                    String maxStr = etMaxMembers.getText().toString().trim();
+
+                    if (newTitle.isEmpty() || newCategory.isEmpty()) {
+                        Toast.makeText(this, "Title and category are required.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    int maxMembers = 5;
+                    if (!maxStr.isEmpty()) {
+                        try {
+                            maxMembers = Integer.parseInt(maxStr);
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+
+                    boolean updated = databaseHelper.updateGroup(
+                            group.getId(),
+                            newTitle,
+                            newCategory,
+                            newDesc,
+                            maxMembers,
+                            newSchedule
+                    );
+
+                    if (updated) {
+                        Toast.makeText(this, "Group updated.", Toast.LENGTH_SHORT).show();
+                        loadGroups();
+                    } else {
+                        Toast.makeText(this, "Could not update group.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     @Override
